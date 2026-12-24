@@ -2,6 +2,7 @@
   "name": "宝宝成长记",
   "short_name": "宝宝成长记",
   "description": "简单温暖的宝宝喂养、尿布与睡眠记录",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
