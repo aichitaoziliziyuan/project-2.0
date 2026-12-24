@@ -1,0 +1,128 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  name          String
+  createdAt     DateTime @default(now())
+
+  memberships    FamilyMember[]
+  feedingRecords FeedingRecord[]
+  diaperRecords  DiaperRecord[]
+  sleepRecords   SleepRecord[]
+}
+
+model Family {
+  id         String   @id @default(cuid())
+  name       String
+  inviteCode String   @unique
+  ownerId    String
+  createdAt  DateTime @default(now())
+
+  members FamilyMember[]
+  babies  Baby[]
+}
+
+model FamilyMember {
+  familyId String
+  userId   String
+  role     String   @default("MEMBER") // OWNER | MEMBER
+  joinedAt DateTime @default(now())
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([familyId, userId])
+  @@index([userId])
+}
+
+model Baby {
+  id        String   @id @default(cuid())
+  familyId  String
+  name      String
+  birthDate DateTime
+  gender    String?  // MALE | FEMALE
+  createdAt DateTime @default(now())
+
+  family         Family          @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  feedingRecords FeedingRecord[]
+  diaperRecords  DiaperRecord[]
+  sleepRecords   SleepRecord[]
+  bodyRecords    BodyRecord[]
+
+  @@index([familyId])
+}
+
+model BodyRecord {
+  id           String   @id @default(cuid())
+  babyId       String
+  measuredDate String   // YYYY-MM-DD（本地日期），每天仅保留一条
+  weightKg     Float?
+  heightCm     Float?
+  headCm       Float?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+
+  @@unique([babyId, measuredDate])
+  @@index([babyId, measuredDate])
+}
+
+model FeedingRecord {
+  id        String   @id @default(cuid())
+  babyId    String
+  userId    String
+  fedAt     DateTime
+  type      String   // BREAST | FORMULA | WATER
+  amountMl  Int      // 量（ml，必填）
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, fedAt])
+}
+
+model DiaperRecord {
+  id         String   @id @default(cuid())
+  babyId     String
+  userId     String
+  happenedAt DateTime
+  kind       String   // PEE | POO | MIXED
+  color      String?  // YELLOW | GREEN | BROWN | BLACK | RED | WHITE
+  amount     String   // LITTLE | MEDIUM | MUCH
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, happenedAt])
+}
+
+model SleepRecord {
+  id        String    @id @default(cuid())
+  babyId    String
+  userId    String
+  startAt   DateTime
+  endAt     DateTime? // null = 进行中
+  direction String    // LEFT | RIGHT | BACK
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  baby Baby @relation(fields: [babyId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([babyId, startAt])
+}

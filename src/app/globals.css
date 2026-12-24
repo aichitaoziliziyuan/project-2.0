@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 37 58% 95%;
+    --foreground: 20 21% 24%;
+    --card: 0 0% 100%;
+    --card-foreground: 20 21% 24%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 20 21% 24%;
+    --primary: 14 74% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 43 100% 89%;
+    --secondary-foreground: 35 65% 38%;
+    --muted: 33 38% 92%;
+    --muted-foreground: 24 16% 55%;
+    --accent: 270 38% 94%;
+    --accent-foreground: 257 27% 41%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 30 45% 89%;
+    --input: 30 45% 89%;
+    --ring: 14 74% 67%;
+    --radius: 1rem;
+  }
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui,
+    -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.45;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
